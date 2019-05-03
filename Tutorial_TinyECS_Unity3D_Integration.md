@@ -14,7 +14,7 @@ You will need at least 2017 version of Visual Studio IDE installed to be able to
 
 You can see basic architecture of a game when TinyECS is used.
 
-![Basic Game Architecture with TinyECS + Unity3D](https://imgur.com/gallery/dPt5Jtx)
+![Basic Game Architecture with TinyECS + Unity3D](https://i.imgur.com/MdFEmbc.png)
 
 There are at least two main directions in which all approaches can be separated. The first is MVC like approach and the second one is tight coupled code. Let's consider them in details.
 
