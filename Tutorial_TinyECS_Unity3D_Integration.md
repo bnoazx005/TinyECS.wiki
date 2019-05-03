@@ -24,6 +24,20 @@ As you already know that ECS approach separates architecture into logic and data
 
 Another (and more proper) approach is to use **TinyECSUnityIntegration** library to simplify integration of TinyECS and Unity3D. Check up the picture above again to better understand the whole idea. Now Unity3D will conversates with TinyECS via events. Everything is still the same, but Unity3d side is updated only when some event has occured on TinyECS side. There are two basic types of views in the adapter's library, they are static views and dynamic views. The first one were designed to use for GameObjects that are created in the editor and the second one should be used when game objects are created dynamically via GameObject.Instantiate method of Unity3D API. You should derive your own views from one of these. This manner is more proper because TinyECS was designed with these ideas in mind.
 
+In next sections we will learn how to create code with TinyECS and Unity3D. And consider both described approaches. Let's create a new Unity3D project (how to do that see [here](https://unity3d.com/ru/learn/tutorials/projects/space-shooter/setting-up-the-project)). 
+
+### Installation guide
+
+Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll** and **TinyECSUnityIntegration.dll** files into _**Assets/Plugins/TinyECS/**_ directory (don't forget to create the directory if it doesn't exist yet). That's it, let's start to code!
+
+## Simple approach
+
+(TODO: not written yet)
+
+## TinyECS approach
+
+Assume that you're already familiar with basics of TinyECS.
+
 ## Afterword
 
 By now you know how to use TinyECS for Unity3D's projects. It's the moment when you know enough to start make your games and applications using the framework. Hope that you see that it's so simple and fast to iterate your projects. In next tutorials we will discuss more specific themes and questions.
