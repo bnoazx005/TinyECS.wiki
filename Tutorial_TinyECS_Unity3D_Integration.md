@@ -38,6 +38,22 @@ Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll
 
 Assume that you're already familiar with basics of TinyECS.
 
+### Static and dynamic views
+
+**TinyECSUnityIntegration** library introduces a concept of so called views which should be familiar for programmers who know MVC like design pattern. In nutshell it means that we separate architecture of our program into three main blocks: a model, a view and a controller. In case of **TinyECS** both a model and a controller are represented with components and systems. TinyECS was designed with an idea that we don't bound users in use cases of the framework so we don't provide integration mechanisms within the framework but do it as the additional library. In other words **TinyECSUnityIntegration** is last part of that puzzle that provides views' representations.
+
+From the previous part we know now that a view is responsible for displaying some data to an end-user. In the case of Unity3D a view is a GameObject with attached components that tell how the object should be drawn. Last thing should be considered is what are static and dynamic words meant in composition with a view term? They simply mean a relation to a type of their creation within Unity3D. Or in other words how they are created in editor (_statically_) or in runtime during a core gameplay (_dynamically_, using GameObject.Instantiate).
+
+Now when we know the difference between both types we can start to examine them more detailed. We begin our studies from the most intensively used one which is a static view. There are a lot of examples and cases when you need to interact with some part of an environment of some scene which was created in an editor. That's the weak part of many ECS frameworks! They provide us great tool, but it has poor integration into our usual pipeline. For instance, Entitas provides kind of views pipeline, but it doesn't define the typical workflow, you should invent it by yourself instead. As a developer I really love Entitas it's really great ECS solution, but in the case of work with GameObjects it becomes too tricky for me. So I suggest my own solution for this part which is another ECS framework with its library for simple Unity3D integration.
+The way static views works is the same as it's implemented in Entitas, but it's represented as well-defined pipeline. With the library you know have two base classes which are **BaseStaticView** and **BaseDynamicView**. The pipeline is the same for both types of views and looks like the following:
+1. Design your architecture.
+2. Define which views will be created in the editor and which ones in runtime.
+3. Create classes for each view and be sure they inherit one of the classes either **StaticBaseView** or **DynamicBaseView**.
+4. Implement all events handlers that a view will receive.
+5. Remember that now you can access to views from your systems via TViewComponent.
+
+(TODO: finish the section)
+
 ## Afterword
 
 By now you know how to use TinyECS for Unity3D's projects. It's the moment when you know enough to start make your games and applications using the framework. Hope that you see that it's so simple and fast to iterate your projects. In next tutorials we will discuss more specific themes and questions.
