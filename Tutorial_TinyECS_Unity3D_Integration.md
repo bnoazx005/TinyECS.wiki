@@ -32,7 +32,115 @@ Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll
 
 ## Simple approach
 
-(TODO: not written yet)
+It's up to you how to interact or use TinyECS framework. There are two main approaches exist which you can stick to. The first one is simplier and assumes that you will use standard Unity invocations of GameObject.FindX methods to work with views. The second one is espectially designed for integration of TinyECS into the Unity3D workflow. We should start from the first one, because we're already familiar with its separate parts: Unity and TinyECS.
+
+Let's define system that creates some prefab within our empty scene. Firstly we should declare our components that will store input's information. They will be called **TClickComponent** and **TClickedComponent**. The first one is just a flag component, but the second stores actual position of a user click.
+
+```csharp
+public struct TClickComponent: IComponent
+{
+}
+
+public struct TClickedComponent: IComponent
+{
+    public Vector2 mWorldPosition;
+}
+```
+
+We have data containers, now we need to define their processors. In this case it will be a system which we'll call **InputSystem**. The full source code is presented below. But let's define it step by step from scratch. Declare a new class within _Systems/_ directory and call it as we discussed above. We want to update the information about user's input every frame so we should use **IUpdateSystem** interface to implement a system that will be invoked periodically.
+
+```csharp
+public class InputSystem : IUpdateSystem
+{
+    protected IWorldContext mWorldContext;
+
+    protected IEntity       mClickInfoEntity;
+
+    public InputSystem(IWorldContext worldContext)
+    {
+        mWorldContext = worldContext;
+    }
+
+    public void Update(float deltaTime)
+    {
+    }
+}
+```
+
+There are two members of the class which are **mWorldContext** and **mClickInfoEntity**. We're already know what's the purpose of the first, but we need explain why we create an entity here. So we want our entity be unique for the whole context therefore we create it here in system's constructor once and reuse later in Update calls. It will contain information about clicks' positions. Let's add components to it. 
+
+```csharp
+public InputSystem(IWorldContext)
+{
+    mWorldContext = worldContext;
+
+    mClickInfoEntity = mWorldContext.GetEntityById(mWorldContext.CreateEntity("ClickInfoEntity"));
+
+    mClickInfoEntity.AddComponent<TClickComponent>();
+}
+```
+**Advice! Use flag-components when you need to separate some entity from rest of them.**
+
+Now the most interesting part of the system which is Update's implementation. If you have worked with Unity3D before you will see that the code we will write is pretty familiar. The only difference is the way how the problem is solved with ECS pattern. We also need a reference to our camera to transform screen position to world, so the constructor's view is changed to the following
+
+```csharp
+protected Camera mMainCamera;
+
+public InputSystem(IWorldContext worldContext, Camera mainCamera)
+{
+    //...
+    mMainCamera = mainCamera;
+    //...
+```
+The code above illustrates another handy principle which is an inversion of control pattern. We don't need know how our rest part of the program is designed we just work with interfaces that comes from the outer environment.
+
+```csharp
+public void Update(float deltaTime)
+{
+    if (Input.GetKeyDown(KeyCode.Mouse0))
+    {
+        mClickInfoEntity.AddComponent(new TClickedComponent 
+            { 
+                mWorldPosition = mMainCamera.ScreenToWorldPoint(Input.mousePosition) 
+            });
+    }
+}
+```
+
+The code of Update method is pretty simple if a user clicked we add a new component **TClickedComponent** or update existing one with a world position of a click. To convert screen space mouse position into world space we use camera's method **ScreenToWorldPoint**.
+
+The described system is an event generator. Now when we have input events are generated we can start to handle them as we want. Let's spawn some prefabs when a user clicks over the screen. To implement this create a new reactive system and call it **SpawnSystem**, don't forget to inherit the class from **BaseReactiveSystem**. The minimal version of a functioning system looks like this
+
+```csharp
+public class SpawnSystem: BaseReactiveSystem
+{
+    protected IWorldContext mWorldContext;
+    
+    public SpawnSystem(IWorldContext worldContext)
+    {
+        mWorldContext = worldContext;
+    }
+
+    public override bool Filter(IEntity entity)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    public override void Update(List<IEntity> entities, float deltaTime)
+    {
+        throw new System.NotImplementedException();
+    }
+}
+```
+
+As you can see there is an additional method which is called **Filter**, the main goal of which is to pass only events that satisfy to some condition. In our case the condition is existance of an information about mouse clicks. So the body of the method will looks like that
+```csharp
+public override bool Filter(IEntity entity)
+{
+    return entity.HasComponent<TClickComponent>() && entity.HasComponent<TClickedComponent>();
+}
+```
+In other words we want our entity have both **TClickComponent** and **TClickedComponent**.
 
 ## TinyECS approach
 
