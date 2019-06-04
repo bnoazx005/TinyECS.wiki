@@ -140,7 +140,38 @@ public override bool Filter(IEntity entity)
     return entity.HasComponent<TClickComponent>() && entity.HasComponent<TClickedComponent>();
 }
 ```
-In other words we want our entity have both **TClickComponent** and **TClickedComponent**.
+In other words we want our entity have both **TClickComponent** and **TClickedComponent**. Remember, if you need to check whether some entity have a component you can use one of overloadings of **HasComponent** method of IEntity interface. Also don't forget that the only limit for the predicate is your imagination.
+
+_And, here we are! The moment of truth where we will see how to work with Unity3D's API from TinyECS framework._ As you know there is a special method within GameObject class which is called **Instantiate**, and which is used to create a new instances of different types of prefabs. In this section we will use only mentioned method, because it's simplest one. Therefore if you're already've got the way it should be done you can skip this paragraph and move right to next section of the tutorial. Before we start to code [create](https://docs.unity3d.com/Manual/CreatingPrefabs.html) some prefab. Let it be a cube, a sphere or anything you want. Next our task is to pass a reference to the prefab into our system. To make things simplier we pass this reference into the constructor of **SpawnSystem**, so let's change it.
+```csharp
+//...
+protected GameObject mPrefab;
+    
+public SpawnSystem(IWorldContext worldContext, GameObject prefab)
+{
+    //...
+    mPrefab = prefab;
+    //...
+}
+//...
+```
+Now, when we have all parts together, we can finish our task. Let's define Update's body
+```csharp
+using UnityEngine;
+    //...
+
+    //...
+    public override void Update(List<IEntity> entities, float deltaTime)
+    {
+        for (int i = 0; i < entities.Count; ++i)
+        {
+             GameObject.Instantiate(mPrefab, entities[i].GetComponent<TClickedComponent>().mWorldPosition, 
+                                    Quaternion.identity, null)
+        }
+    }
+    //...
+```
+In the code above we extract the world position of a user's click and then create a new instance of the prefab at the position via **GameObject.Instantiate** method. That's it! Now you need to create a new instance of ISystemManager and register these systems within it. When you run the game you should be able to create a new objects with clicks. Good job!
 
 ## TinyECS approach
 
