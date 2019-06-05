@@ -28,7 +28,7 @@ In next sections we will learn how to create code with TinyECS and Unity3D. And 
 
 ### Installation guide
 
-Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll** and **TinyECSUnityIntegration.dll** files into _**Assets/Plugins/TinyECS/**_ directory (don't forget to create the directory if it doesn't exist yet). That's it, let's start to code!
+Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll** and **TinyECSUnityIntegration.dll** files into _**Assets/Plugins/TinyECS/**_ directory (don't forget to create the directory if it doesn't exist yet). There is another useful library which is **TinyECSUnityIntegrationEditor.dll**, please, be sure you place it right inside _**Editor/**_ directory. That's it, let's start to code!
 
 ## Simple approach
 
