@@ -177,6 +177,103 @@ In the code above we extract the world position of a user's click and then creat
 
 Assume that you're already familiar with basics of TinyECS.
 
+## Common part
+
+Now we met with basic concepts which lie in basis of TinyECS. You know two main approaches how to design your codebase when using TinyECS with Unity3D. Now it's time to make the things work. If you've read the first tutorial you're already familiar with an idea of controller, main managers and etc. Let me remind that there are two main blocks should exist in minimal ECS application these are a world's context and a manager of systems. Both of them form an application controller. And, of course, the framework provides everything to implement this. So let's get our hands dirty!
+
+First of all, we'll define our controller's script which is an entry point of the application. Create a new script _**Controller.cs**_ and place it somewhere in _**Scripts**_ directory, declare a new private method Awake where we'll create all the stuff. Also declare two members of ISystemManager and IWorldContext types, these are our system manager and world's context.
+
+```csharp
+using UnityEngine;
+using TinyECS.Impls;
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+
+public class Controller: MonoBehaviour
+{
+    protected IWorldContext  mWorldContext;
+
+    protected ISystemManager mSystemManager;
+
+    private void Awake()
+    {
+    }
+}
+```
+
+We should create a new instance of these objects. To create a new instance of IWorldContext you need to use a factory. This function is implemented with all types that provide IWorldContextFactory interface. Place the following code within _Awake_ method.
+```csharp
+mWorldContext = new WorldContextFactory().CreateNewWorldInstance();
+```
+If you want to create more than one context you can store a reference to WorldContextFactory object and reuse it in later invocations to prevent extra allocations of memory.
+
+Next step is to create an instance of a system manager. It has no special factory, so you can create it's instance using its _new_ operator like this
+```csharp
+mSystemManager = new SystemManager(mWorldContext);
+```
+Now we have the minimal template for our future projects. You can attach _**Controller.cs**_ script to a newly created GameObject and run the game. If everything went ok you shouldn't see any error. Before we make it more complex we'll enable an integration with Unity3D. This feature enables additional output while the game is running within the editor, you can observe any entity that exist during runtime, check systems and etc. All the things work automagically, the only problem for you is don't forget to add two extra lines of code within your controller (right after initialisation lines).
+```csharp
+//...
+private void Awake()
+{
+    mWorldContext = new WorldContextFactory().CreateNewWorldInstance();
+
+    mSystemManager = new SystemManager(mWorldContext);
+
+    WorldContextsManagerUtils.CreateWorldContextManager(mWorldContext, "WorldContextManager_System");
+    SystemManagerObserverUtils.CreateSystemManagerObserver(mSystemManager, "SystemManagerObserver_System");
+}
+//...
+```
+
+Last step is to bring a life into the system manager. Let's add invocations of its **Init** and **Update** methods.
+```csharp
+private void Awake()
+{
+    //... 
+    mSystemManager.Init();
+}
+
+private void Update()
+{
+    mSystemManager.Update(Time.deltaTime);
+}
+```
+
+Now if you run the example you see that two additional GameObject are created. You may learn them if you want, but for now they're not integresting for us.
+
+```csharp
+using UnityEngine;
+using TinyECS.Impls;
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+
+
+public class Controller: MonoBehaviour
+{
+    protected IWorldContext  mWorldContext;
+
+    protected ISystemManager mSystemManager;
+
+    private void Awake()
+    {
+        mWorldContext = new WorldContextFactory().CreateNewWorldInstance();
+
+        mSystemManager = new SystemManager(mWorldContext);
+
+        WorldContextsManagerUtils.CreateWorldContextManager(mWorldContext, "WorldContextManager_System");
+        SystemManagerObserverUtils.CreateSystemManagerObserver(mSystemManager, "SystemManagerObserver_System");
+
+        mSystemManager.Init();
+    }
+
+    private void Update()
+    {
+        mSystemManager.Update(Time.deltaTime);
+    }
+}
+```
+
 ### Static and dynamic views
 
 **TinyECSUnityIntegration** library introduces a concept of so called views which should be familiar for programmers who know MVC like design pattern. In nutshell it means that we separate architecture of our program into three main blocks: a model, a view and a controller. In case of **TinyECS** both a model and a controller are represented with components and systems. TinyECS was designed with an idea that we don't bound users in use cases of the framework so we don't provide integration mechanisms within the framework but do it as the additional library. In other words **TinyECSUnityIntegration** is last part of that puzzle that provides views' representations.
