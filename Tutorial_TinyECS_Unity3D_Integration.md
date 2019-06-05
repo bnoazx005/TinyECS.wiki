@@ -274,6 +274,8 @@ public class Controller: MonoBehaviour
 }
 ```
 
+**Advice! Instead of creating the same code every time you start a new project the better solution to use our preset that you can find within _**Samples/**_ directory and which is called **TinyECSUnity3DTemplate**.**
+
 ### Static and dynamic views
 
 **TinyECSUnityIntegration** library introduces a concept of so called views which should be familiar for programmers who know MVC like design pattern. In nutshell it means that we separate architecture of our program into three main blocks: a model, a view and a controller. In case of **TinyECS** both a model and a controller are represented with components and systems. TinyECS was designed with an idea that we don't bound users in use cases of the framework so we don't provide integration mechanisms within the framework but do it as the additional library. In other words **TinyECSUnityIntegration** is last part of that puzzle that provides views' representations.
