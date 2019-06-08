@@ -166,7 +166,7 @@ using UnityEngine;
         for (int i = 0; i < entities.Count; ++i)
         {
              GameObject.Instantiate(mPrefab, entities[i].GetComponent<TClickedComponent>().mWorldPosition, 
-                                    Quaternion.identity, null)
+                                    Quaternion.identity, null);
         }
     }
     //...
