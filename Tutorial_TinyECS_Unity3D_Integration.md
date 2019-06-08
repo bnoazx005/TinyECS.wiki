@@ -34,7 +34,7 @@ Now we need to install TinyECS library. To do that we have to copy **TinyECS.dll
 
 It's up to you how to interact or use TinyECS framework. There are two main approaches exist which you can stick to. The first one is simplier and assumes that you will use standard Unity invocations of GameObject.FindX methods to work with views. The second one is espectially designed for integration of TinyECS into the Unity3D workflow. We should start from the first one, because we're already familiar with its separate parts: Unity and TinyECS.
 
-Let's define system that creates some prefab within our empty scene. Firstly we should declare our components that will store input's information. They will be called **TClickComponent** and **TClickedComponent**. The first one is just a flag component, but the second stores actual position of a user click.
+Let's define system that creates some prefab within our empty scene. Firstly we should declare our components that will store input's information. To add components create a new script's file which is called _**Components.cs**_ within newly created directory _**Assets/Scripts/Components**_. They will be called **TClickComponent** and **TClickedComponent**. The first one is just a flag component, but the second stores actual position of a user click.
 
 ```csharp
 public struct TClickComponent: IComponent
