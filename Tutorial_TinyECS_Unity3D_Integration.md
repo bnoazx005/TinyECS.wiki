@@ -173,6 +173,8 @@ using UnityEngine;
 ```
 In the code above we extract the world position of a user's click and then create a new instance of the prefab at the position via **GameObject.Instantiate** method. That's it! Now you need to create a new instance of ISystemManager and register these systems within it. When you run the game you should be able to create a new objects with clicks. Good job!
 
+Despite you can stick to described approach, it has a big drawback which is a difficult debugging. When you run your sample code and try to instantiate new objects nothing within **WorldContextManager_System** object is changed. But it's state is changed internally. In other words you have no feedback from TinyECS side. To avoid this problem it's better to use an approach that TinyECS suggests for you. And now it's time to learn this! 
+
 ## TinyECS approach
 
 Assume that you're already familiar with basics of TinyECS.
