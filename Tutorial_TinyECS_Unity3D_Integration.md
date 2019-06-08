@@ -276,6 +276,31 @@ public class Controller: MonoBehaviour
 
 **Advice! Instead of creating the same code every time you start a new project the better solution to use our preset that you can find within _**Samples/**_ directory and which is called **TinyECSUnity3DTemplate**.**
 
+Last two changes are to add a reference to the prefab and register our systems within the system manager. So let's add an extra public field for our Controller class. And before our system manager will initialize all systems add registration of them.
+
+```csharp
+public class Controller: MonoBehaviour
+{
+    //...
+    public GameObject mPrefab;
+    //...
+
+    protected void Awake()
+    {
+        //...
+        
+        // register our systems here
+        mSystemManager.RegisterUpdateSystem(new InputSystem(mWorldContext, Camera.main));
+        mSystemManager.RegisterReactiveSystem(new SpawnSystem(mWorldContext, mPrefab));        
+
+        mSystemManager.Init();
+    }
+    //...
+}
+```
+
+Now change a type of a camera to 'orthographic', specify created prefab to the field of Controller script and run the project. Now everything should work. If something goes wrong you always can compare your project with corresponding sample project within _**Samples/**_ directory.
+
 ### Static and dynamic views
 
 **TinyECSUnityIntegration** library introduces a concept of so called views which should be familiar for programmers who know MVC like design pattern. In nutshell it means that we separate architecture of our program into three main blocks: a model, a view and a controller. In case of **TinyECS** both a model and a controller are represented with components and systems. TinyECS was designed with an idea that we don't bound users in use cases of the framework so we don't provide integration mechanisms within the framework but do it as the additional library. In other words **TinyECSUnityIntegration** is last part of that puzzle that provides views' representations.
