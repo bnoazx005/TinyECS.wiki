@@ -348,7 +348,7 @@ public class Controller: MonoBehaviour
 }
 ```
 
-Now change a type of a camera to 'orthographic', specify created prefab to the field of Controller script and run the project. Now everything should work. If something goes wrong you always can compare your project with corresponding sample project within _**Samples/**_ directory.
+Now change a type of a camera to 'orthographic', specify created prefab to the field of Controller script and run the project. Now everything should work. If something goes wrong you always can compare your project with corresponding sample project within _**Samples/**_ directory. **Also change default order of scripts' execution for _**Controller.cs**_ to make it executed before any other script.**
 
 ### Static and dynamic views
 
