@@ -177,7 +177,10 @@ Despite you can stick to described approach, it has a big drawback which is a di
 
 ## TinyECS approach
 
-Assume that you're already familiar with basics of TinyECS.
+In this sub-section we assume that you're already familiar with basics of TinyECS. Please, read all previous articles and sections before you start this one. We'll consider the most interesting part of the framework here. This part links disjoint blocks of logic, which are represented with game logic and views, into a single piece. Let's call it a **mediator**. It's implementation takes a great part of **TinyECSUnity3DIntegration** library, but, of course, there is no a single point, where it's placed, it's just a concept in our case. 
+
+The most part of tiem you will work with views. There are two basic types of views in **TinyECS** which are **static** views and **dynamic** views. You can find detailed explanation of them in "Static and dynamic views" section of this tutorial. For now you should understand that the main task of views is to update GameObjects based on values that outcomes from entities attached to them. In previous part of the tutorial we've tried to create simple application using **GameObject.Instantiate**. This time we will use tools that TinyECS provides. You will be pleasantly surprised how simple that is.
+
 
 ## Common part
 
