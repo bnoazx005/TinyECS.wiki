@@ -488,8 +488,6 @@ The way static views works is the same as it's implemented in Entitas, but it's 
 4. Implement all events handlers that a view will receive.
 5. Remember that now you can access to views from your systems via TViewComponent.
 
-(TODO: finish the section)
-
 ## Afterword
 
 By now you know how to use TinyECS for Unity3D's projects. It's the moment when you know enough to start make your games and applications using the framework. Hope that you see that it's so simple and fast to iterate your projects. In next tutorials we will discuss more specific themes and questions.
