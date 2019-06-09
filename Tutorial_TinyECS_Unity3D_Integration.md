@@ -226,6 +226,130 @@ As you can see, we just replaced **GameObject.Instantiate** with equivalent call
 
 The same procedure is appliable for static views except you can't create them in runtime. You can ask "for what do static views exist?" the answer is they are useful when you need to get an access to some object that is statically placed within some scene. In other ECS frameworks it's non-trivial task, but TinyECS hides it with simplistic facade and you don't need to worry about that.
 
+Declare also another view's class which is called **StaticCubeView** that looks like the following
+```csharp
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+
+public class StaticCubeView: BaseStaticView
+{
+    public override void RegisterSubscriptions(IEventManager eventManager, uint entityId)
+    {
+    }
+}
+```
+Create a new cube and attach this script to it and save as a prefab. If you run the game now you could see that a new entity with attached **TViewComponent** was created. This means that you now have an access to statically created objects from your systems.
+
+Now we'll make things trickier. Let's bring some action into the scene. Declare a new component which will mark all rotating objects. A public field **mSpeed** will define a speed with which a cube will be rotated.
+```csharp
+// Components.cs
+public struct TRotatingCubeComponent: IComponent
+{
+    public float mSpeed;
+}
+```
+Next thing we should do is to define a system that will process our entities with corresponding components. Create a new file **RotatingCubeSystem.cs** within _**Systems/**_ directory. And add the code below into that
+```csharp
+using System.Collections.Generic;
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+using UnityEngine;
+
+public class RotatingCubesSystem: IUpdateSystem
+{
+    protected IWorldContext mWorldContext;
+
+    public RotatingCubesSystem(IWorldContext worldContext)
+    {
+        mWorldContext = worldContext;
+    }
+
+    public void Update(float deltaTime)
+    {
+        // get all entities with TRotatingCubeComponent component
+        List<uint> entities = mWorldContext.GetEntitiesWithAll(typeof(TRotatingCubeComponent));
+
+        IEntity currEntity = null;
+
+        for (int i = 0; i < entities.Count; ++i)
+        {
+            currEntity = mWorldContext.GetEntityById(entities[i]);
+
+            TViewComponent viewComponent = currEntity.GetComponent<TViewComponent>();
+
+            TRotatingCubeComponent rotatingCubeComponent = currEntity.GetComponent<TRotatingCubeComponent>();
+
+            viewComponent.mView.transform.Rotate(Vector3.up, rotatingCubeComponent.mSpeed); 
+        }
+    }
+}
+```
+The code above is strongly coupled. This means that we work directly with **GameObject** and we assume that all entities have these ones. Now it's time to modify our views. Add **TRotatingCubeView** component to both static and dynamic views.
+```csharp
+public override void RegisterSubscriptions(IEventManager eventManager, uint entityId)
+{
+    IEntity linkedEntity = mWorldContext.GetEntityById(entityId);
+
+    linkedEntity.AddComponent<TRotatingCubeComponent>(new TRotatingCubeComponent { mSpeed = 5.0f });
+}
+```
+If you register **RotatingCubeSystem** within your system manager and run the game you should see rotating cube. And each cube that you will add with left button click also will be rotating. It was straightforward, but inefficient solution. Let's consider decoupled version of code using TinyECS approach. It uses event system to separate views logic from systems. We will need for another one component for this solution, which is **TRotationComponent**.
+```csharp
+public struct TRotationComponent: IComponent
+{
+    public Quaternion mRotation;
+}
+```
+The code of the system will be changed like that
+```csharp
+public void Update(float deltaTime)
+{
+    // get all entities with TRotatingCubeComponent component
+    List<uint> entities = mWorldContext.GetEntitiesWithAll(typeof(TRotatingCubeComponent));
+
+    IEntity currEntity = null;
+
+    for (int i = 0; i < entities.Count; ++i)
+    {
+        currEntity = mWorldContext.GetEntityById(entities[i]);
+
+        TRotatingCubeComponent rotatingCubeComponent = currEntity.GetComponent<TRotatingCubeComponent>();
+
+        TRotationComponent rotationComponent = currEntity.GetComponent<TRotationComponent>();
+
+        currEntity.AddComponent(new TRotationComponent { mRotation = rotationComponent.mRotation * Quaternion.Euler(0.0f, rotatingCubeComponent.mSpeed, 0.0f) });
+    }
+}
+```
+Our views' code will be changed more than the system, we should subcribe to changes of **TRotationComponent** and when it changes we should update our views. So updated code of **StaticCubeView** looks like this
+```csharp
+using TinyECS.Impls;
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+using UnityEngine;
+
+public class StaticCubeView: BaseStaticView, IEventListener<TComponentChangedEvent<TRotationComponent>>
+{
+    public override void RegisterSubscriptions(IEventManager eventManager, uint entityId)
+    {
+        IEntity linkedEntity = mWorldContext.GetEntityById(entityId);
+
+        linkedEntity.AddComponent(new TRotatingCubeComponent { mSpeed = 5.0f });
+        linkedEntity.AddComponent(new TRotationComponent { mRotation = transform.rotation });
+
+        eventManager.Subscribe<TComponentChangedEvent<TRotationComponent>>(this);
+    }
+
+    public void OnEvent(TComponentChangedEvent<TRotationComponent> eventData)
+    {
+        transform.rotation = eventData.mValue.mRotation;
+    }
+}
+```
+The same code should be added for the dynamic view. There are two new lines of code that you see for first time. TinyECS uses **IEventManager** for internal intercommunication between parts of the framework. So if you want to get notifications about something you need to subscribe your view to desired event's type. In our case it's **TComponentChangedEvent<TRotationComponent>** type. Another novelty is **OnEvent** method which is invoked when some event has occurred within the framework. You should define overloaded versions of **OnEvent** each time you need to update your view based on some entity's changes.
+
+Considered approach is preffered way of doing things with TinyECS framework. You get decoupled and reusable code of systems and views. This way also makes the design process much easier, but you need time to used to this way of thinking.
+
 ## Common part
 
 Now we met with basic concepts which lie in basis of TinyECS. You know two main approaches how to design your codebase when using TinyECS with Unity3D. Now it's time to make the things work. If you've read the first tutorial you're already familiar with an idea of controller, main managers and etc. Let me remind that there are two main blocks should exist in minimal ECS application these are a world's context and a manager of systems. Both of them form an application controller. And, of course, the framework provides everything to implement this. So let's get our hands dirty!
