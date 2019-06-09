@@ -181,6 +181,50 @@ In this sub-section we assume that you're already familiar with basics of TinyEC
 
 The most part of tiem you will work with views. There are two basic types of views in **TinyECS** which are **static** views and **dynamic** views. You can find detailed explanation of them in "Static and dynamic views" section of this tutorial. For now you should understand that the main task of views is to update GameObjects based on values that outcomes from entities attached to them. In previous part of the tutorial we've tried to create simple application using **GameObject.Instantiate**. This time we will use tools that TinyECS provides. You will be pleasantly surprised how simple that is.
 
+First of all, create a new directory _**Views/**_ within _**Scripts/**_ one. It will be a single place where all our views'll be placed. To create a nwe dynamic view just create a new script and call it **CubeView.cs**. Place the following code there
+```csharp
+using TinyECS.Interfaces;
+using TinyECSUnityIntegration.Impls;
+
+public class CubeView : BaseDynamicView
+{
+    public override void RegisterSubscriptions(IEventManager eventManager, uint entityId)
+    {
+    }
+}
+```
+That's it! Of course, this code will grow as you add new features, but the basis will stay the same. Create a new 3D object and attach this script to it. Save it as a new prefab after all. The method you see within **CubeView** body is used for subscriptions to events, we will come back to it later. Now we need to refactor our **SpawnSystem** to make it correctly work with views. Let's create a new system that will do the same job, but works in other way. Call it **ImprovedSpawnSystem**, for instance. You can just copy the previous code and change namings. Let's start to change it. 
+
+The first thing and the main one is the way new objects are created. Previously we've used **GameObject.Instantiate** method to spawn **GameObject** instances, this time it will be a factory that is provided with TinyECS. 
+```csharp
+//...
+protected IGameObjectFactory mFactory;
+//...
+public ImprovedSpawnSystem(IWorldContext worldContext, GameObject prefab, IGameObjectFactory factory)
+{
+    //...
+    mFactory = factory;
+    //...
+}
+```
+And our Update method will be changed like that
+```csharp
+public override void Update(List<IEntity> entities, float deltaTime)
+{
+    for (int i = 0; i < entities.Count; ++i)
+    {
+        mFactory.Spawn(mPrefab, entities[i].GetComponent<TClickedComponent>().mWorldPosition,
+                       Quaternion.identity, null);
+    }
+}
+
+//... Controller.cs
+mSystemManager.RegisterReactiveSystem(new ImprovedSpawnSystem(mWorldContext, mPrefab, new GameObjectFactory(mWorldContext)));
+mSystemManager.RegisterReactiveSystem(new RegisterViewSystem(mWorldContext));
+```
+As you can see, we just replaced **GameObject.Instantiate** with equivalent call of **IGameObjectFactory.Spawn**. Also don't forget to replace registration of systems. Everything else stays the same. When you run the project you can see that some additional objects are created as children of **WorldContextManager_System** object with every instance of your prefab. These are representations of entities that are related with views.
+
+The same procedure is appliable for static views except you can't create them in runtime. You can ask "for what do static views exist?" the answer is they are useful when you need to get an access to some object that is statically placed within some scene. In other ECS frameworks it's non-trivial task, but TinyECS hides it with simplistic facade and you don't need to worry about that.
 
 ## Common part
 
