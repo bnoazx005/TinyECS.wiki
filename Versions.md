@@ -1,4 +1,4 @@
-This page gathers all versions of the framework from newest to eldest ones. 
+This page gathers all versions of the framework from newest to eldest ones. The version's identifier consists of the following parts `MAJOR_VERSION.MINOR_VERSION.BUILD_NUMBER`. All releases with same MINOR_VERSION are back compatible with each other. We work hard to stabilize framework's API to provide better compatibility between different versions. In current roadmap 0.5 version should become the turning point from which all new ones will have same already existing API. 
 
 ## Actual versions list
 
@@ -7,6 +7,8 @@ This page gathers all versions of the framework from newest to eldest ones.
 - ### [0.2.0](#v020)
 
 ## [0.4.1] - 2020-07-26<a name="v041"></a>
+
+**Dowload link** : https://github.com/bnoazx005/TinyECS/releases/tag/TinyECS-v0.4.1
 
 ### Added
 
@@ -40,6 +42,8 @@ then the only instance of this one will exists in the world context.
 
 ## [0.3.0] - 2019-06-12<a name="v030"></a>
 
+**Dowload link** : https://github.com/bnoazx005/TinyECS/releases/tag/TinyECS-v0.3.0
+
 ### Added
 
 - A components iterator that provides easy way of enumerating over all components that some entity has
@@ -61,6 +65,8 @@ then the only instance of this one will exists in the world context.
 - Now all reactive systems are executed after all IUpdateSystems
 
 ## [0.2.0] - 2019-05-02<a name="v020"></a>
+
+**Dowload link** : https://github.com/bnoazx005/TinyECS/releases/tag/TinyECS-v0.2.0
 
 ### Added
 
